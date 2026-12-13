@@ -117,6 +117,24 @@ h1,h2,h3,p{margin-top:0}h1{font-size:clamp(30px,6vw,63px);line-height:.92;color:
  #weaponPanel .buttonRow{margin-top:3px}
  #weaponPanel .buttonRow button{font-size:9px;padding:5px 8px;box-shadow:none}
 }
+
+/* Transiciones cinematográficas del Sagrado Carmesí entre sus tres etapas. */
+#phaseTransition{position:absolute;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at center,rgba(128,22,20,.92) 0%,rgba(42,8,16,.94) 58%,rgba(6,8,18,.98) 100%);}
+#phaseTransition.hidden{display:none!important}
+#phaseTransition.show{animation:phaseCurtain 2.75s ease both}
+#phaseTransition:before,#phaseTransition:after{content:"";position:absolute;left:50%;top:50%;width:125%;height:2px;transform:translate(-50%,-50%) rotate(24deg);background:linear-gradient(90deg,transparent,#ffb04a 28%,#fff1c4 50%,#ff5833 72%,transparent);box-shadow:0 0 24px #ff4b25;opacity:.7}
+#phaseTransition:after{transform:translate(-50%,-50%) rotate(-24deg);opacity:.5}
+.phaseTransitionCard{position:relative;z-index:1;width:min(590px,88%);padding:30px 22px;text-align:center;color:#fff0d0;border:2px solid rgba(255,194,111,.86);background:linear-gradient(145deg,rgba(40,13,20,.94),rgba(88,20,21,.94));box-shadow:0 0 0 7px rgba(122,27,27,.3),0 0 55px rgba(255,67,28,.42),inset 0 0 35px rgba(255,177,82,.09);clip-path:polygon(4% 0,96% 0,100% 13%,100% 87%,96% 100%,4% 100%,0 87%,0 13%);}
+#phaseTransition.show .phaseTransitionCard{animation:phaseCardReveal .72s cubic-bezier(.16,.9,.22,1) both}
+#phaseTransitionKicker{font:900 11px Arial,sans-serif;letter-spacing:.34em;color:#ffd18a;text-transform:uppercase}
+#phaseTransitionTitle{display:block;margin:11px 0 7px;font:900 clamp(32px,7vw,58px) Georgia,serif;letter-spacing:.1em;color:#fff0cf;text-shadow:0 0 12px #ff783d,3px 4px 0 #6e171b;}
+#phaseTransitionSubtitle{margin:0 auto;max-width:440px;color:#f4c8a4;font:700 clamp(12px,2.2vw,16px)/1.5 Arial,sans-serif;letter-spacing:.04em}
+.phaseTransitionSigil{display:block;margin:14px auto 0;color:#ffcc76;font-size:26px;text-shadow:0 0 16px #ff5828;animation:phaseSigil 1s ease-in-out infinite alternate}
+@keyframes phaseCurtain{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes phaseCardReveal{0%{opacity:0;transform:translateY(22px) scale(.82);filter:blur(8px)}65%{opacity:1;transform:translateY(-3px) scale(1.035);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes phaseSigil{from{transform:scale(.82) rotate(-12deg)}to{transform:scale(1.13) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#phaseTransition.show,#phaseTransition.show .phaseTransitionCard,.phaseTransitionSigil{animation:none!important}}
+
 </style>
 <style>#hintCard{display:none!important}</style>
 
@@ -177,6 +195,7 @@ button:focus-visible,.weaponCard:focus-visible{outline:3px solid #ffe08a;outline
   <div id="mapProgress" class="hidden"><div class="mapProgressTop"><strong>LOS SIETE SERES</strong><b id="mapCount">0 / 7</b></div><div id="sealDots" aria-label="Progreso de los siete seres"></div><small id="mapStatus">Explora el océano.</small></div>
   <div id="mapHint" class="hidden">NAVEGA HASTA UNA ISLA</div><button id="islandEnterBtn" class="primary hidden" type="button">ENTRAR AL CASTILLO</button>
   <div id="notice"></div>
+  <div id="phaseTransition" class="phaseTransition hidden" aria-live="polite"><div class="phaseTransitionCard"><small id="phaseTransitionKicker">EL SAGRADO CARMESÍ</small><strong id="phaseTransitionTitle">ETAPA I</strong><p id="phaseTransitionSubtitle">La dimensión tiembla ante su poder.</p><span class="phaseTransitionSigil">✦</span></div></div>
   <div id="mobileControls" class="hidden"><div class="mobileGroup"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="s">▼</button></div><div class="mobileGroup"><button data-action="jump">SALTAR</button><button data-key="e">DASH</button><button data-key="z">Z</button><button data-key="x">X</button><button data-key="c">C</button><button data-key="v">V</button></div></div>
   <div id="titlePanel" class="overlay"><div class="paper"><p class="eyebrow">UNA APUESTA CONTRA EL DESTINO</p><h1>ÉTER<span>CAOS CARMESÍ</span></h1><div class="rule"></div><p><b>Perdiste una apuesta contra el Sagrado Carmesí.</b> Para recuperar tus poderes, tendrás que derrotar a siete de los seres más poderosos del mar antes de la medianoche.</p><p>Explora el océano, encuentra sus dominios y reclama las frutas que te fueron arrebatadas.</p><div class="buttonRow"><button id="beginBtn" class="primary">COMENZAR AVENTURA</button></div></div></div>
   <div id="weaponPanel" class="overlay hidden"><div class="paper weaponPaper"><p class="eyebrow">PREPARA TU EQUIPO</p><h2>ELIGE TU ARMA</h2><div id="weaponCards"><div class="weaponCard selected" data-weapon="bow"><span class="weaponIcon">🏹</span><strong>Arco Sombrío</strong><small><b>Equilibrio + velocidad</b></small></div><div class="weaponCard" data-weapon="phoenix"><span class="weaponIcon">🪃</span><strong>Resortera Fénix</strong><small><b>Velocidad</b></small></div><div class="weaponCard" data-weapon="dragon"><span class="weaponIcon">🐉</span><strong>Bazooka Dragón</strong><small><b>Ataque</b></small></div><div class="weaponCard" data-weapon="ghost"><span class="weaponIcon">🎸</span><strong>Guitarra Fantasma</strong><small><b>Fusión de ataque + velocidad</b></small></div></div><div class="buttonRow"><button id="weaponBackBtn" class="secondary">VOLVER</button><button id="confirmWeaponBtn" class="primary">EMPEZAR</button></div></div></div>
@@ -192,10 +211,7 @@ button:focus-visible,.weaponCard:focus-visible{outline:3px solid #ffe08a;outline
   </div><div class="adminModes"><h3>03 · JEFES</h3>
     <label class="adminModeRow"><span><strong>Cooldown de jefes ÷2</strong><small>Los jefes atacan con mayor frecuencia.</small></span><input type="checkbox" data-admin="bossFast"></label>
     <label class="adminModeRow"><span><strong>Vida de jefes x2</strong><small>Duplica los puntos de salud de los jefes.</small></span><input type="checkbox" data-admin="bossHealth"></label>
-    <label class="adminModeRow"><span><strong>Sin efectos secundarios</strong><small>Desactiva efectos persistentes de ciertos ataques.</small></span><input type="checkbox" data-admin="noEffects"></label>
   </div><div class="adminModes"><h3>04 · HERRAMIENTAS</h3>
-    <label class="adminModeRow"><span><strong>Barra de vida de los jefes</strong><small>Muestra u oculta la barra de salud del enemigo.</small></span><input type="checkbox" data-admin="bossBar" checked></label>
-    <label class="adminModeRow"><span><strong>Bordes carmesí dañinos</strong><small>Los extremos de la arena se vuelven peligrosos.</small></span><input type="checkbox" data-admin="redEdges"></label>
     <label class="adminModeRow"><span><strong>Modo Youtuber</strong><small>Oculta el HUD durante los combates.</small></span><input type="checkbox" data-admin="youtuber"></label>
   </div><div class="adminButtons"><button id="adminResetBtn" class="secondary">RESTABLECER</button><button id="adminCloseBtn" class="primary">APLICAR Y CERRAR</button></div></div></div>
  </div>
@@ -209,8 +225,8 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const panels=['titlePanel','weaponPanel','pausePanel','resultPanel','adminPanel'];
 const keys=Object.create(null),mouse={x:720,y:280,down:false};
 let screen='title',paused=false,frame=0,last=performance.now(),dt=0,noticeTimer=0,soundOn=true,audioCtx=null;
-let weapon='bow',adminUnlocked=false,adminSequenceIndex=0,admin={damage:false,speed:false,reload:false,invincible:false,nocd:false,bossFast:false,bossHealth:false,noEffects:false,redEdges:false,bossBar:true,youtuber:false};
-let completed=new Set(),boat={x:480,y:520},destination=null,nearBoss=-1,bossIndex=-1,boss=null,player=null,shotCD=0,attackCD={x:0,c:0,v:0},shots=[],hazards=[],particles=[],timers=[],arenaTheme='',endSequence=null;
+let weapon='bow',adminUnlocked=false,adminSequenceIndex=0,admin={damage:false,speed:false,reload:false,invincible:false,nocd:false,bossFast:false,bossHealth:false,youtuber:false};
+let completed=new Set(),boat={x:480,y:520},destination=null,nearBoss=-1,bossIndex=-1,boss=null,player=null,shotCD=0,attackCD={x:0,c:0,v:0},shots=[],hazards=[],particles=[],timers=[],arenaTheme='',endSequence=null,phaseTransition=null;
 const bosses=[
  {name:'La Sombra',island:'Bosque Shadow',fruit:'Sombra',color:'#62337f',accent:'#c887e8',attacks:['Bolas de Sombra','Nube oscura','Vacío Paralizante'],thresholds:[1000,700,500]},
  {name:'Rey Masa',island:'Imperio Dough',fruit:'Masa',color:'#e8a05a',accent:'#ffe8b4',attacks:['Aplastamiento','Tormenta de Masa','Rodamientos Donut'],thresholds:[1000,700,500]},
@@ -315,11 +331,25 @@ function updateMapUI(){
  else{$('mapHint').textContent=destination?'NAVEGANDO HACIA EL DESTINO':'HAZ CLIC EN UNA ISLA PARA NAVEGAR';$('islandEnterBtn').classList.add('hidden');}
  if(prev!==nearBoss&&nearBoss>=0)beep(520,.07,'triangle',.012);
 }
-function startBoss(i){$('mobileControls').classList.remove('hidden');endSequence=null;$('resultPanel').classList.remove('victoryReveal','defeatReveal');bossIndex=i;const isFinal=i===7;const data=isFinal?{name:'El Sagrado Carmesí',island:'Dimensión Carmesí',color:'#ed4b20',accent:'#ffc36d',attacks:['Golpes Furia','Tormenta Carmesí','Golpe de Fuerza Roja']}:bosses[i];const pos=isFinal?{x:260,y:285}:bossPositions[i];boss={...data,max:isFinal?2000:(admin.bossHealth?2000:1000),hp:isFinal?2000:(admin.bossHealth?2000:1000),nextAttack:isFinal?10:7,attackNo:0,attackBusy:false,phase:isFinal?1:0,flash:0,x:pos.x,y:pos.y,orbit:0,attackAnim:0,attackAnimMax:1.15,defeated:false};if(isFinal&&admin.bossHealth)boss.max=boss.hp=4000;
- player={x:480,y:FLOOR,vx:0,vy:0,grounded:true,crouch:false,face:1,life:MAX_LIVES,inv:0,dash:0,dashCD:0,stun:0};const startWeapon=weapons[weapon]||weapons.bow,startRate=startWeapon.speed*(admin.speed?2:1),startReload=admin.reload?.5:1;shotCD=startWeapon.cool.z/startRate*COOLDOWN_MULTIPLIER*startReload;attackCD={x:startWeapon.cool.x/startRate*COOLDOWN_MULTIPLIER*startReload,c:startWeapon.cool.c/startRate*COOLDOWN_MULTIPLIER*startReload,v:startWeapon.cool.v/startRate*COOLDOWN_MULTIPLIER*startReload};shots=[];hazards=[];particles=[];timers=[];arenaTheme=isFinal?'crimson':String(i);screen='battle';hidePanels();$('mapProgress').classList.add('hidden');$('mapLegend').classList.add('hidden');$('mapHint').classList.add('hidden');$('islandEnterBtn').classList.add('hidden');$('bossHud').classList.remove('hidden');$('bottomHud').classList.remove('hidden');$('cooldownHud').classList.remove('hidden');$('topHud').classList.remove('hidden');$('phaseLabel').textContent=isFinal?'JEFE FINAL':'COMBATE';$('hudTitle').textContent=isFinal?'APUESTA FINAL':data.island.toUpperCase();$('bossNameHud').textContent=data.name;$('bossHealthText').textContent=`${Math.ceil(boss.hp)} / ${boss.max} PS`;$('lifeText').textContent='♥ ♥ ♥';$('weaponNameHud').textContent=startWeapon.name.toUpperCase();updateCooldownUI();$('bossFill').style.width='100%';$('bossHud').style.display=admin.bossBar&&!admin.youtuber?'block':'none';$('bottomHud').style.display=admin.youtuber?'none':'flex';$('topHud').style.display=admin.youtuber?'none':'flex';setNotice(isFinal?'EL SAGRADO CARMESÍ · 2000 PS · SOBREVIVE A SUS TRES ETAPAS':`${data.name.toUpperCase()} · 1000 PS`,2.5);beep(240,.18,'sawtooth');startCombatMusic();}
-function returnMap(){stopCombatMusic();$('mobileControls').classList.add('hidden');$('cooldownHud').classList.add('hidden');screen='map';paused=false;destination=null;hidePanels();$('mapProgress').classList.remove('hidden');$('mapLegend').classList.remove('hidden');$('mapHint').classList.remove('hidden');$('islandEnterBtn').classList.add('hidden');$('bossHud').classList.add('hidden');$('bottomHud').classList.add('hidden');$('cooldownHud').classList.add('hidden');$('topHud').classList.remove('hidden');$('phaseLabel').textContent='MAPA PRINCIPAL';$('hudTitle').textContent='OCÉANO ABIERTO';buildSealDots();updateMapUI();}
+function showFinalPhaseTransition(phase,initial=false){
+ const roman=['','I','II','III'][phase]||String(phase);
+ const titles={1:'EL DESPERTAR CARMESÍ',2:'JUICIO DE FUEGO',3:'APOCALIPSIS CARMESÍ'};
+ const subtitles={1:'Los cañones del Sagrado Carmesí despiertan.',2:'La dimensión cambia: sus llamas y cortes cubren la arena.',3:'Su forma final ha despertado. Le quedan 1 200 PS.'};
+ $('phaseTransitionKicker').textContent=initial?'EL SAGRADO CARMESÍ':'LA DIMENSIÓN CAMBIA';
+ $('phaseTransitionTitle').textContent=`ETAPA ${roman}`;
+ $('phaseTransitionSubtitle').textContent=`${titles[phase]} · ${subtitles[phase]}`;
+ $('phaseLabel').textContent=`JEFE FINAL · ETAPA ${roman}`;$('hudTitle').textContent=phase===3?'APOCALIPSIS CARMESÍ':'DIMENSIÓN CARMESÍ';
+ const el=$('phaseTransition');el.classList.add('hidden');el.classList.remove('show');
+ phaseTransition={phase,time:2.75,duration:2.75,initial};
+ el.classList.remove('hidden');void el.offsetWidth;el.classList.add('show');
+ noticeTimer=0;$('notice').classList.remove('show');
+}
+function startBoss(i){$('mobileControls').classList.remove('hidden');endSequence=null;phaseTransition=null;$('phaseTransition').classList.add('hidden');$('phaseTransition').classList.remove('show');$('resultPanel').classList.remove('victoryReveal','defeatReveal');bossIndex=i;const isFinal=i===7;const data=isFinal?{name:'El Sagrado Carmesí',island:'Dimensión Carmesí',color:'#ed4b20',accent:'#ffc36d',attacks:['Golpes Furia','Tormenta Carmesí','Golpe de Fuerza Roja']}:bosses[i];const pos=isFinal?{x:260,y:285}:bossPositions[i];boss={...data,max:isFinal?2500:(admin.bossHealth?2000:1000),hp:isFinal?2500:(admin.bossHealth?2000:1000),nextAttack:isFinal?10:7,attackNo:0,attackBusy:false,phase:isFinal?1:0,flash:0,x:pos.x,y:pos.y,orbit:0,attackAnim:0,attackAnimMax:1.15,defeated:false};if(isFinal&&admin.bossHealth)boss.max=boss.hp=5000;
+ player={x:480,y:FLOOR,vx:0,vy:0,grounded:true,crouch:false,face:1,life:MAX_LIVES,inv:0,dash:0,dashCD:0,stun:0};const startWeapon=weapons[weapon]||weapons.bow,startRate=startWeapon.speed*(admin.speed?2:1),startReload=admin.reload?.5:1;shotCD=startWeapon.cool.z/startRate*COOLDOWN_MULTIPLIER*startReload;attackCD={x:startWeapon.cool.x/startRate*COOLDOWN_MULTIPLIER*startReload,c:startWeapon.cool.c/startRate*COOLDOWN_MULTIPLIER*startReload,v:startWeapon.cool.v/startRate*COOLDOWN_MULTIPLIER*startReload};shots=[];hazards=[];particles=[];timers=[];arenaTheme=isFinal?'crimson':String(i);screen='battle';hidePanels();$('mapProgress').classList.add('hidden');$('mapLegend').classList.add('hidden');$('mapHint').classList.add('hidden');$('islandEnterBtn').classList.add('hidden');$('bossHud').classList.remove('hidden');$('bottomHud').classList.remove('hidden');$('cooldownHud').classList.remove('hidden');$('topHud').classList.remove('hidden');$('phaseLabel').textContent=isFinal?'JEFE FINAL':'COMBATE';$('hudTitle').textContent=isFinal?'APUESTA FINAL':data.island.toUpperCase();$('bossNameHud').textContent=data.name;$('bossHealthText').textContent=`${Math.ceil(boss.hp)} / ${boss.max} PS`;$('lifeText').textContent='♥ ♥ ♥';$('weaponNameHud').textContent=startWeapon.name.toUpperCase();updateCooldownUI();$('bossFill').style.width='100%';$('bossHud').style.display=admin.bossBar&&!admin.youtuber?'block':'none';$('bottomHud').style.display=admin.youtuber?'none':'flex';$('topHud').style.display=admin.youtuber?'none':'flex';if(isFinal)showFinalPhaseTransition(1,true);else setNotice(`${data.name.toUpperCase()} · 1000 PS`,2.5);beep(240,.18,'sawtooth');startCombatMusic();}
+function returnMap(){phaseTransition=null;$('phaseTransition').classList.add('hidden');$('phaseTransition').classList.remove('show');stopCombatMusic();$('mobileControls').classList.add('hidden');$('cooldownHud').classList.add('hidden');screen='map';paused=false;destination=null;hidePanels();$('mapProgress').classList.remove('hidden');$('mapLegend').classList.remove('hidden');$('mapHint').classList.remove('hidden');$('islandEnterBtn').classList.add('hidden');$('bossHud').classList.add('hidden');$('bottomHud').classList.add('hidden');$('cooldownHud').classList.add('hidden');$('topHud').classList.remove('hidden');$('phaseLabel').textContent='MAPA PRINCIPAL';$('hudTitle').textContent='OCÉANO ABIERTO';buildSealDots();updateMapUI();}
 function finishBoss(win){
  if(endSequence||screen!=='battle')return;
+ phaseTransition=null;$('phaseTransition').classList.add('hidden');$('phaseTransition').classList.remove('show');
  stopCombatMusic();$('mobileControls').classList.add('hidden');$('cooldownHud').classList.add('hidden');
  screen='result';paused=false;hidePanels();
  $('bossHud').classList.add('hidden');$('bottomHud').classList.add('hidden');$('cooldownHud').classList.add('hidden');
@@ -476,13 +506,13 @@ function spawnCannonVolley(count,targetX,targetY,color){
 function bossAttack(){
  const final=bossIndex===7,hp=boss.hp/(admin.bossHealth?2:1),data=bosses[bossIndex],idx=bossIndex;let unlocked=[],attack='';
  if(final){
-  const localHp=boss.phase===1?hp-1400:boss.phase===2?hp-700:hp;
-  const phaseAttacks=boss.phase===1?[['Golpes Furia',600],['Tormenta Carmesí',500],['Golpe de Fuerza Roja',400]]:boss.phase===2?[['Rueda de Fuego',700],['Corte Crepuscular',700],['Luz Aniquiladora',600]]:[['Llama Final',700],['Incineración Roja',700],['Relámpago Rápido',600]];
+  const localHp=boss.phase===1?hp-1900:boss.phase===2?hp-1200:hp;
+  const phaseAttacks=boss.phase===1?[['Golpes Furia',600],['Tormenta Carmesí',500],['Golpe de Fuerza Roja',400]]:boss.phase===2?[['Rueda de Fuego',700],['Corte Crepuscular',700],['Luz Aniquiladora',600]]:[['Llama Final',1200],['Incineración Roja',900],['Relámpago Rápido',600]];
   unlocked=phaseAttacks.filter(item=>localHp<=item[1]).map(item=>item[0]);
  }else unlocked=data.attacks.filter((name,i)=>hp<=data.thresholds[i]);
- attack=unlocked.length?unlocked[Math.floor(Math.random()*unlocked.length)]:(final?'Golpes Furia':data.attacks[0]);
+ attack=unlocked.length?unlocked[Math.floor(Math.random()*unlocked.length)]:(final?(boss.phase===3?'Llama Final':boss.phase===2?'Rueda de Fuego':'Golpes Furia'):data.attacks[0]);
  boss.attackNo++;boss.attackBusy=true;boss.nextAttack=0;boss.attackAnim=1.15;boss.attackAnimMax=1.15;beep(180,.13,'triangle',.025);
- const px=player.x,py=player.y-28,col=boss.accent;
+ const px=player.x,py=player.y-28,col=final&&boss.phase===3?'#f04420':boss.accent;
  // LA SOMBRA: esfera superior que se divide en cinco proyectiles rebotantes.
  if(attack==='Bolas de Sombra'){
   addHazard({type:'shadowCore',x:480,y:112,delay:1,life:1.18,color:col});
@@ -536,7 +566,7 @@ function bossAttack(){
   for(let i=0;i<n;i++){
    const x=attack==='Carga Salvaje'?[190,480,770][i]:70+i*118,delay=attack==='Carga Salvaje'?.9+i*.38:.95+i*.2;
    addTargetMark(x,FLOOR-14,delay,col,54,25);
-   addHazard({type:'meteor',x,y:68+(i%2)*-12,vy:attack==='Carga Salvaje'?300:270,r:attack==='Carga Salvaje'?19:13,life:4.6+delay,delay,color:col,fire:attack==='Carga Salvaje'&&!admin.noEffects});
+   addHazard({type:'meteor',x,y:68+(i%2)*-12,vy:attack==='Carga Salvaje'?300:270,r:attack==='Carga Salvaje'?19:13,life:4.6+delay,delay,color:col,fire:attack==='Carga Salvaje'});
   }
  }
  // BUDDHA: una estrella llega lentamente al centro; cometas desde arriba; rayo ancho con hueco bajo.
@@ -562,7 +592,7 @@ function bossAttack(){
   const charge=attack==='Incineración Roja'?3:5,active=attack==='Incineración Roja'?7:5,safe=Math.floor(Math.random()*7);
   for(let i=0;i<7;i++){
    const x=80+i*133;addHazard({type:'chargeOrb',x,y:126,r:17,life:charge+.5,delay:0,color:i===safe?'#fff3a5':col,safe:i===safe});
-   if(i!==safe){addVerticalMark(x,charge,col,143,FLOOR-143,46);addHazard({type:'beamColumn',x:x-17,y:143,w:34,h:FLOOR-143,life:charge+active+.1,delay:charge,color:col});}
+   if(i!==safe){addVerticalMark(x,charge,col,143,FLOOR-143,46);addHazard({type:'beamColumn',x:x-17,y:143,w:34,h:FLOOR-143,life:charge+active+.1,delay:charge,color:col,flameBeam:attack==='Incineración Roja'});}
   }
  }
  // TORMENTA: cuatro orbes y rayos cruzados; campo con tres columnas y suelo eléctrico.
@@ -673,9 +703,9 @@ function playerCenterY(){const b=playerBox();return(b.top+b.bottom)/2;}
 function rectPlayer(x,y,w,h){const b=playerBox();return b.right>x&&b.left<x+w&&b.bottom>y&&b.top<y+h;}
 function checkDamageCircle(x,y,r,h){const b=playerBox(),cx=clamp(x,b.left,b.right),cy=clamp(y,b.top,b.bottom);const hit=Math.hypot(x-cx,y-cy)<=r;if(hit)damagePlayer(h.stun||0);return hit;}
 function damagePlayer(stun=0){if(admin.invincible||player.inv>0)return;player.life--;player.inv=3;player.stun=Math.max(player.stun,stun);/* Sin avisos de texto al recibir daño: la animación y el HUD muestran el impacto. */for(let i=0;i<12;i++)addParticle(player.x,player.y-58,'#ef6848',3,.6);beep(95,.18,'sawtooth',.035);$('lifeText').textContent=Array.from({length:MAX_LIVES},(_,i)=>i<player.life?'♥':'♡').join(' ');if(player.life<=0)finishBoss(false);}
-function damageBoss(){boss.hp=clamp(boss.hp,0,boss.max);if(bossIndex===7){const normalizedHp=boss.hp/(admin.bossHealth?2:1);const ph=normalizedHp>1400?1:normalizedHp>700?2:3;if(ph!==boss.phase){boss.phase=ph;hazards=[];boss.attackBusy=false;boss.nextAttack=3.2;boss.x=ph===1?260:ph===2?700:480;boss.y=ph===3?205:285;player.life=Math.min(MAX_LIVES,player.life+1);$('lifeText').textContent=Array.from({length:MAX_LIVES},(_,i)=>i<player.life?'♥':'♡').join(' ');setNotice(`ETAPA ${ph} · UNA VIDA RESTAURADA`,2.2);beep(750,.3,'triangle',.03);}}
+function damageBoss(){boss.hp=clamp(boss.hp,0,boss.max);if(bossIndex===7){const normalizedHp=boss.hp/(admin.bossHealth?2:1);const ph=normalizedHp>1900?1:normalizedHp>1200?2:3;if(ph!==boss.phase){boss.phase=ph;hazards=[];shots=[];boss.attackBusy=false;boss.nextAttack=4.2;boss.attackAnim=0;boss.flash=.55;boss.x=ph===1?260:ph===2?700:480;boss.y=ph===3?205:285;player.life=Math.min(MAX_LIVES,player.life+1);$('lifeText').textContent=Array.from({length:MAX_LIVES},(_,i)=>i<player.life?'♥':'♡').join(' ');showFinalPhaseTransition(ph,false);beep(750,.3,'triangle',.045);}}
  $('bossHealthText').textContent=`${Math.ceil(boss.hp)} / ${boss.max} PS`;$('bossFill').style.width=`${Math.max(0,boss.hp/boss.max*100)}%`;if(boss.hp<=0&&screen==='battle')finishBoss(true);}
-function updateBattle(step){if(!player||!boss)return;frame++;player.inv=Math.max(0,player.inv-step);player.dashCD=Math.max(0,player.dashCD-step);player.stun=Math.max(0,player.stun-step);shotCD=Math.max(0,shotCD-step);for(const k of ['x','c','v'])attackCD[k]=Math.max(0,attackCD[k]-step);boss.flash=Math.max(0,boss.flash-step);boss.attackAnim=Math.max(0,(boss.attackAnim||0)-step);
+function updateBattle(step){if(!player||!boss)return;frame++;if(phaseTransition){phaseTransition.time=Math.max(0,phaseTransition.time-step);boss.flash=Math.max(0,boss.flash-step);if(phaseTransition.time<=0){const initial=phaseTransition.initial;phaseTransition=null;$('phaseTransition').classList.add('hidden');$('phaseTransition').classList.remove('show');boss.attackBusy=false;boss.nextAttack=initial?10:3.8;}return;}player.inv=Math.max(0,player.inv-step);player.dashCD=Math.max(0,player.dashCD-step);player.stun=Math.max(0,player.stun-step);shotCD=Math.max(0,shotCD-step);for(const k of ['x','c','v'])attackCD[k]=Math.max(0,attackCD[k]-step);boss.flash=Math.max(0,boss.flash-step);boss.attackAnim=Math.max(0,(boss.attackAnim||0)-step);
  const left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright,up=keys.w||keys.arrowup,down=keys.s||keys.arrowdown;
  if(player.dash>0){player.dash-=step;player.x+=player.face*590*step;player.vy=0;}else{if(player.stun<=0){if(left){player.vx=-280;player.face=-1;}else if(right){player.vx=280;player.face=1;}else player.vx*=Math.pow(.001,step);if((up||keys[' '])&&player.grounded){player.vy=-545;player.grounded=false;beep(260,.05,'triangle',.012);}if(keys.e&&player.dashCD<=0){player.dash=.22;player.dashCD=.95;player.face=left?-1:right?1:player.face;player.vx=0;beep(700,.07,'square',.018);}}else player.vx=0;player.x+=player.vx*step;player.vy+=1250*step;player.y+=player.vy*step;if(player.y>=FLOOR){player.y=FLOOR;player.vy=0;player.grounded=true;}}
  player.x=clamp(player.x,25,W-25);player.crouch=!!down&&player.grounded;
@@ -683,6 +713,7 @@ function updateBattle(step){if(!player||!boss)return;frame++;player.inv=Math.max
  for(const s of shots){s.x+=s.vx*step;s.y+=s.vy*step;s.life-=step;if(screen!=='battle')break;const hitW=(bossIndex===7?258:216)*.5,hitTop=(bossIndex===7?260:235)*.5,hitBottom=(bossIndex===7?225:205)*.5; // Hitbox al 66,7% de su tamaño anterior; el sprite y los ataques conservan su tamaño.
  if(s.x<boss.x+hitW&&s.x>boss.x-hitW&&s.y>boss.y-hitTop&&s.y<boss.y+hitBottom){boss.hp-=s.damage;boss.flash=.08;addParticle(s.x,s.y,s.color,3,.35,Math.round(s.damage).toString());s.life=0;damageBoss();if(screen!=='battle')break;} }
  shots=shots.filter(s=>s.life>0&&s.x>-30&&s.x<W+30&&s.y>-30&&s.y<H+30);
+ if(phaseTransition){updateCooldownUI();return;}
  updateHazards(step);if(screen!=='battle')return;
  // No inicia otro patrón mientras siga visible cualquier proyectil, rayo, suelo electrificado o efecto residual.
  if(boss.attackBusy){if(hazards.length===0){boss.attackBusy=false;boss.nextAttack=admin.bossFast?1.4:(bossIndex===4?1.35:bossIndex===7?2.6:2.2);}}
@@ -1027,6 +1058,7 @@ function drawPlayer(){
  if(player.recoil>0)player.recoil=Math.max(0,player.recoil-.035);
  ctx.restore();
 }
+function finalBossPhaseColor(color){return bossIndex===7&&boss&&boss.phase===3&&color==='#f04420';}
 function drawHazards(){
  for(const h of hazards){ctx.save();const charging=h.delay>0;const pulse=.65+.25*Math.sin(frame*.28);ctx.globalAlpha=charging?.52+.22*pulse:.96;ctx.strokeStyle=h.color;ctx.fillStyle=h.color;ctx.lineWidth=3;
   const glow=(x,y,r,c)=>{const g=ctx.createRadialGradient(x-r*.2,y-r*.2,2,x,y,r);g.addColorStop(0,'#fff8df');g.addColorStop(.22,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
@@ -1070,12 +1102,13 @@ function drawHazards(){
   if(h.type==='fireColumn'||h.type==='firePatch'||h.type==='beamColumn'){
    if(h.type==='fireColumn'&&h.residue>0&&h.life<=h.residue)ctx.globalAlpha=.16;
    const gr=ctx.createLinearGradient(h.x,h.y,h.x+h.w,h.y+h.h);
-   if(h.type==='beamColumn'){gr.addColorStop(0,'rgba(240,255,255,.98)');gr.addColorStop(.28,'#73eaff');gr.addColorStop(.7,'#2477ff');gr.addColorStop(1,'rgba(30,75,210,.22)');}
+   if(h.type==='beamColumn'&&h.flameBeam){gr.addColorStop(0,'#fff4bd');gr.addColorStop(.24,'#ffb33e');gr.addColorStop(.62,h.color);gr.addColorStop(1,'rgba(153,18,22,.28)');}
+   else if(h.type==='beamColumn'){gr.addColorStop(0,'rgba(240,255,255,.98)');gr.addColorStop(.28,'#73eaff');gr.addColorStop(.7,'#2477ff');gr.addColorStop(1,'rgba(30,75,210,.22)');}
    else{gr.addColorStop(0,'rgba(255,245,176,.95)');gr.addColorStop(.25,h.color);gr.addColorStop(1,'rgba(194,34,25,.35)');}
-   ctx.fillStyle=gr;ctx.fillRect(h.x,h.y,h.w,h.h);ctx.strokeStyle=h.type==='beamColumn'?'#eaffff':'#fff0bd';ctx.lineWidth=h.type==='beamColumn'?4:2;ctx.strokeRect(h.x,h.y,h.w,h.h);
+   ctx.fillStyle=gr;ctx.fillRect(h.x,h.y,h.w,h.h);ctx.strokeStyle=h.type==='beamColumn'?(h.flameBeam?'#ffdc83':'#eaffff'):'#fff0bd';ctx.lineWidth=h.type==='beamColumn'?4:2;ctx.strokeRect(h.x,h.y,h.w,h.h);
    if(h.type==='fireColumn'||h.type==='beamColumn'){
     if(h.type==='fireColumn'&&h.residue>0&&h.life<=h.residue)ctx.globalAlpha=.18;
-    ctx.fillStyle=h.type==='beamColumn'?'#f2ffff':'#fff3bd';for(let j=0;j<7;j++){const xx=h.x+Math.sin(frame*.18+j)*h.w*.3;ctx.beginPath();ctx.ellipse(xx,h.y+h.h-j*12,5,14,0,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle=h.type==='beamColumn'?(h.flameBeam?'#fff0bc':'#f2ffff'):'#fff3bd';for(let j=0;j<7;j++){const xx=h.x+Math.sin(frame*.18+j)*h.w*.3;ctx.beginPath();ctx.ellipse(xx,h.y+h.h-j*12,5,14,0,0,Math.PI*2);ctx.fill();}
    }
   }
   if(h.type==='mist'){
@@ -1132,7 +1165,7 @@ function drawHazards(){
    if(h.type==='converge'){ctx.strokeStyle='#fff6cf';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(boss.x+30,boss.y-55);ctx.lineTo(480,285);ctx.moveTo(boss.x+60,boss.y);ctx.lineTo(480,285);ctx.moveTo(boss.x+30,boss.y+55);ctx.lineTo(480,285);ctx.stroke();}
   }
   if(h.type==='zigzag'){
-   ctx.shadowColor=h.color;ctx.shadowBlur=24;ctx.lineWidth=48;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=h.color;ctx.beginPath();h.points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#fff5bf';ctx.lineWidth=5;ctx.stroke();
+   ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor=h.color;ctx.shadowBlur=26;ctx.lineWidth=54;ctx.strokeStyle=finalBossPhaseColor(h.color)?'#ffbd64':h.color;ctx.beginPath();h.points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.shadowBlur=12;ctx.strokeStyle=h.color;ctx.lineWidth=34;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#fff2c5';ctx.lineWidth=5;ctx.stroke();
   }
   ctx.restore();
  }
