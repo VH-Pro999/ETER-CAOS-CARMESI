@@ -349,9 +349,12 @@ function startBoss(i){$('mobileControls').classList.remove('hidden');endSequence
 function returnMap(){phaseTransition=null;$('phaseTransition').classList.add('hidden');$('phaseTransition').classList.remove('show');stopCombatMusic();$('mobileControls').classList.add('hidden');$('cooldownHud').classList.add('hidden');screen='map';paused=false;destination=null;hidePanels();$('mapProgress').classList.remove('hidden');$('mapLegend').classList.remove('hidden');$('mapHint').classList.remove('hidden');$('islandEnterBtn').classList.add('hidden');$('bossHud').classList.add('hidden');$('bottomHud').classList.add('hidden');$('cooldownHud').classList.add('hidden');$('topHud').classList.remove('hidden');$('phaseLabel').textContent='MAPA PRINCIPAL';$('hudTitle').textContent='OCÉANO ABIERTO';buildSealDots();updateMapUI();}
 function finishBoss(win){
  if(endSequence||screen!=='battle')return;
+ // Bloquea la simulación de combate inmediatamente: evita que otras colisiones
+ // del mismo fotograma vuelvan a procesar al jugador tras la derrota.
+ screen='result';paused=false;
  phaseTransition=null;$('phaseTransition').classList.add('hidden');$('phaseTransition').classList.remove('show');
  stopCombatMusic();$('mobileControls').classList.add('hidden');$('cooldownHud').classList.add('hidden');
- screen='result';paused=false;hidePanels();
+ hidePanels();
  $('bossHud').classList.add('hidden');$('bottomHud').classList.add('hidden');$('cooldownHud').classList.add('hidden');
  hazards=[];shots=[];noticeTimer=0;$('notice').classList.remove('show');
  endSequence={win,time:0,duration:win?3.0:3.25,particleClock:0,burstDone:false,weapon:null,weaponLaunched:false,impactDone:false};
@@ -642,6 +645,7 @@ function bossAttack(){
 function distanceToSegment(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,len=dx*dx+dy*dy||1,t=clamp(((px-x1)*dx+(py-y1)*dy)/len,0,1);return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));}
 function updateHazards(step){
  for(let i=hazards.length-1;i>=0;i--){
+  if(screen!=='battle'||endSequence)return;
   const h=hazards[i];h.life-=step;if(h.delay>0)h.delay=Math.max(0,h.delay-step);
   const active=h.delay<=0;
   if(h.type==='shadowCore'&&active&&!h.spawned){
@@ -692,6 +696,9 @@ function updateHazards(step){
     if(!safe){for(let n=0;n<h.points.length-1;n++){const a=h.points[n],b=h.points[n+1];if(distanceToSegment(player.x,playerCenterY(),a[0],a[1],b[0],b[1])<21){damagePlayer(0);h.hit=true;break;}}}
    }
   }
+  // Si este peligro provocó la derrota, salimos antes de tocar la lista
+  // de hazards que finishBoss acaba de limpiar.
+  if(screen!=='battle'||endSequence)return;
   if(h.life<=0)hazards.splice(i,1);
  }
 }
@@ -702,7 +709,16 @@ function playerBox(){const half=playerHalfWidth(),height=playerHeight();return{l
 function playerCenterY(){const b=playerBox();return(b.top+b.bottom)/2;}
 function rectPlayer(x,y,w,h){const b=playerBox();return b.right>x&&b.left<x+w&&b.bottom>y&&b.top<y+h;}
 function checkDamageCircle(x,y,r,h){const b=playerBox(),cx=clamp(x,b.left,b.right),cy=clamp(y,b.top,b.bottom);const hit=Math.hypot(x-cx,y-cy)<=r;if(hit)damagePlayer(h.stun||0);return hit;}
-function damagePlayer(stun=0){if(admin.invincible||player.inv>0)return;player.life--;player.inv=3;player.stun=Math.max(player.stun,stun);/* Sin avisos de texto al recibir daño: la animación y el HUD muestran el impacto. */for(let i=0;i<12;i++)addParticle(player.x,player.y-58,'#ef6848',3,.6);beep(95,.18,'sawtooth',.035);$('lifeText').textContent=Array.from({length:MAX_LIVES},(_,i)=>i<player.life?'♥':'♡').join(' ');if(player.life<=0)finishBoss(false);}
+function damagePlayer(stun=0){
+ // No aceptar más impactos una vez que la secuencia de derrota ha comenzado.
+ if(screen!=='battle'||endSequence||admin.invincible||player.inv>0)return false;
+ player.life=Math.max(0,player.life-1);player.inv=3;player.stun=Math.max(player.stun,stun);
+ /* Sin avisos de texto al recibir daño: la animación y el HUD muestran el impacto. */
+ for(let i=0;i<12;i++)addParticle(player.x,player.y-58,'#ef6848',3,.6);
+ beep(95,.18,'sawtooth',.035);$('lifeText').textContent=Array.from({length:MAX_LIVES},(_,i)=>i<player.life?'♥':'♡').join(' ');
+ if(player.life<=0){finishBoss(false);return true;}
+ return false;
+}
 function damageBoss(){boss.hp=clamp(boss.hp,0,boss.max);if(bossIndex===7){const normalizedHp=boss.hp/(admin.bossHealth?2:1);const ph=normalizedHp>1900?1:normalizedHp>1200?2:3;if(ph!==boss.phase){boss.phase=ph;hazards=[];shots=[];boss.attackBusy=false;boss.nextAttack=4.2;boss.attackAnim=0;boss.flash=.55;boss.x=ph===1?260:ph===2?700:480;boss.y=ph===3?205:285;player.life=Math.min(MAX_LIVES,player.life+1);$('lifeText').textContent=Array.from({length:MAX_LIVES},(_,i)=>i<player.life?'♥':'♡').join(' ');showFinalPhaseTransition(ph,false);beep(750,.3,'triangle',.045);}}
  $('bossHealthText').textContent=`${Math.ceil(boss.hp)} / ${boss.max} PS`;$('bossFill').style.width=`${Math.max(0,boss.hp/boss.max*100)}%`;if(boss.hp<=0&&screen==='battle')finishBoss(true);}
 function updateBattle(step){if(!player||!boss)return;frame++;if(phaseTransition){phaseTransition.time=Math.max(0,phaseTransition.time-step);boss.flash=Math.max(0,boss.flash-step);if(phaseTransition.time<=0){const initial=phaseTransition.initial;phaseTransition=null;$('phaseTransition').classList.add('hidden');$('phaseTransition').classList.remove('show');boss.attackBusy=false;boss.nextAttack=initial?10:3.8;}return;}player.inv=Math.max(0,player.inv-step);player.dashCD=Math.max(0,player.dashCD-step);player.stun=Math.max(0,player.stun-step);shotCD=Math.max(0,shotCD-step);for(const k of ['x','c','v'])attackCD[k]=Math.max(0,attackCD[k]-step);boss.flash=Math.max(0,boss.flash-step);boss.attackAnim=Math.max(0,(boss.attackAnim||0)-step);
@@ -713,6 +729,7 @@ function updateBattle(step){if(!player||!boss)return;frame++;if(phaseTransition)
  for(const s of shots){s.x+=s.vx*step;s.y+=s.vy*step;s.life-=step;if(screen!=='battle')break;const hitW=(bossIndex===7?258:216)*.5,hitTop=(bossIndex===7?260:235)*.5,hitBottom=(bossIndex===7?225:205)*.5; // Hitbox al 66,7% de su tamaño anterior; el sprite y los ataques conservan su tamaño.
  if(s.x<boss.x+hitW&&s.x>boss.x-hitW&&s.y>boss.y-hitTop&&s.y<boss.y+hitBottom){boss.hp-=s.damage;boss.flash=.08;addParticle(s.x,s.y,s.color,3,.35,Math.round(s.damage).toString());s.life=0;damageBoss();if(screen!=='battle')break;} }
  shots=shots.filter(s=>s.life>0&&s.x>-30&&s.x<W+30&&s.y>-30&&s.y<H+30);
+ if(screen!=='battle')return;
  if(phaseTransition){updateCooldownUI();return;}
  updateHazards(step);if(screen!=='battle')return;
  // No inicia otro patrón mientras siga visible cualquier proyectil, rayo, suelo electrificado o efecto residual.
@@ -1182,8 +1199,30 @@ function drawBattle(){drawArena();drawBossSprite();drawHazards();for(const s of 
   ctx.fillStyle='rgba(255,232,116,.28)';ctx.beginPath();ctx.ellipse(0,0,s.r*2.2,s.r*.62,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe46b';ctx.beginPath();ctx.ellipse(0,0,s.r*1.3,s.r*.52,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fffce4';ctx.beginPath();ctx.arc(s.r*.55,0,Math.max(2,s.r*.22),0,Math.PI*2);ctx.fill();
  }
  ctx.restore();}if(screen==='result'&&endSequence&&!endSequence.win&&player){const t=clamp(endSequence.time/1.1,0,1);ctx.save();ctx.globalAlpha=(1-t)*.42;const g=ctx.createRadialGradient(player.x,FLOOR-12,4,player.x,FLOOR-12,190);g.addColorStop(0,'rgba(255,82,55,.45)');g.addColorStop(1,'rgba(12,4,18,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}drawPlayer();drawDroppedWeapon();for(const p of particles){ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.max);if(p.text){drawText(p.text,p.x,p.y,13,p.color);}else{ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.restore();}if(player.dash>0){ctx.strokeStyle='rgba(255,245,213,.7)';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(player.x-player.face*75,player.y-56);ctx.lineTo(player.x-player.face*10,player.y-56);ctx.stroke();}}
-function render(){ctx.clearRect(0,0,W,H);if(screen==='map'){drawPaperBG();drawMap();}else if(screen==='battle'||screen==='result'&&boss){drawBattle();}else{drawPaperBG();ctx.save();ctx.translate(W/2,H/2);ctx.fillStyle='#b7312d';starPath(0,0,16,130,100);ctx.fill();ctx.strokeStyle='#f5d88c';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#ffe6ad';ctx.font='bold 37px Georgia';ctx.textAlign='center';ctx.fillText('ÉTER',0,-5);ctx.font='bold 17px Georgia';ctx.fillText('CAOS CARMESÍ',0,29);ctx.restore();}if(screen==='battle'&&admin.redEdges){ctx.strokeStyle='rgba(212,33,29,.95)';ctx.lineWidth=22;ctx.strokeRect(0,0,W,H);}}
-function loop(now){dt=Math.min(.04,(now-last)/1000);last=now;if(screen==='map'&&!paused){const sp=220;const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){destination=null;const len=Math.hypot(dx,dy)||1;boat.x=clamp(boat.x+dx/len*sp*dt,38,W-38);boat.y=clamp(boat.y+dy/len*sp*dt,48,H-38);}else if(destination){const tx=destination.x-boat.x,ty=destination.y-boat.y,d=Math.hypot(tx,ty);if(d<7){boat.x=destination.x;boat.y=destination.y;destination=null;}else{boat.x+=tx/d*Math.min(d,sp*dt);boat.y+=ty/d*Math.min(d,sp*dt);}}updateMapUI();}if(screen==='battle'&&!paused)updateBattle(dt);if(screen==='result'&&endSequence)updateResultSequence(dt);if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)$('notice').classList.remove('show');}render();requestAnimationFrame(loop);}
+function drawResultScene(){
+ drawArena();
+ // Los efectos peligrosos se limpian al finalizar el combate; la escena final
+ // solo dibuja al guardián, al protagonista y las partículas de la animación.
+ if(boss)drawBossSprite();
+ if(player)drawPlayer();
+ drawDroppedWeapon();
+ for(const p of particles){ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.max);if(p.text)drawText(p.text,p.x,p.y,13,p.color);else{ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ if(endSequence&&!endSequence.win&&player){const t=clamp(endSequence.time/1.1,0,1);ctx.save();ctx.globalAlpha=(1-t)*.42;const g=ctx.createRadialGradient(player.x,FLOOR-12,4,player.x,FLOOR-12,190);g.addColorStop(0,'rgba(255,82,55,.45)');g.addColorStop(1,'rgba(12,4,18,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}
+}
+function render(){ctx.clearRect(0,0,W,H);if(screen==='map'){drawPaperBG();drawMap();}else if(screen==='battle'){drawBattle();}else if(screen==='result'&&boss){drawResultScene();}else{drawPaperBG();ctx.save();ctx.translate(W/2,H/2);ctx.fillStyle='#b7312d';starPath(0,0,16,130,100);ctx.fill();ctx.strokeStyle='#f5d88c';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#ffe6ad';ctx.font='bold 37px Georgia';ctx.textAlign='center';ctx.fillText('ÉTER',0,-5);ctx.font='bold 17px Georgia';ctx.fillText('CAOS CARMESÍ',0,29);ctx.restore();}if(screen==='battle'&&admin.redEdges){ctx.strokeStyle='rgba(212,33,29,.95)';ctx.lineWidth=22;ctx.strokeRect(0,0,W,H);}}
+function loop(now){
+ try{
+  dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
+  if(screen==='map'&&!paused){const sp=220;const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){destination=null;const len=Math.hypot(dx,dy)||1;boat.x=clamp(boat.x+dx/len*sp*dt,38,W-38);boat.y=clamp(boat.y+dy/len*sp*dt,48,H-38);}else if(destination){const tx=destination.x-boat.x,ty=destination.y-boat.y,d=Math.hypot(tx,ty);if(d<7){boat.x=destination.x;boat.y=destination.y;destination=null;}else{boat.x+=tx/d*Math.min(d,sp*dt);boat.y+=ty/d*Math.min(d,sp*dt);}}updateMapUI();}
+  if(screen==='battle'&&!paused)updateBattle(dt);
+  if(screen==='result'&&endSequence)updateResultSequence(dt);
+  if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)$('notice').classList.remove('show');}
+  render();
+ }catch(error){
+  console.error('[ÉTER: CAOS CARMESÍ] Error en el ciclo del juego:',error);
+  // Una excepción de dibujo no debe cancelar para siempre requestAnimationFrame.
+ }finally{requestAnimationFrame(loop);}
+}
 function keyDown(e){
  const k=e.key.toLowerCase();
  // En la pantalla inicial, Enter forma parte del código secreto. Bloqueamos
